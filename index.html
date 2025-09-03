@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PMO Focus</title>
+    <meta
+      name="description"
+      content="A sleek Pomodoro timer to help students focus with work/break cycles, tasks, stats, and offline support."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23ff4d4f'/%3E%3Ctext x='50' y='61' font-size='58' text-anchor='middle' font-family='Arial' fill='white'%3E%F0%9F%8D%85%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <!-- Header -->
+    <header>
+      <div class="brand" aria-label="Pomodoro brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>PMO Focus</h1>
+          <div class="sub">
+            Study smarter with timed focus & restorative breaks
+          </div>
+        </div>
+      </div>
+      <div>
+        <button
+          class="btn"
+          id="openSettings"
+          aria-haspopup="dialog"
+          aria-controls="settingsDialog"
+        >
+          Settings
+        </button>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="row" id="app">
+      <!-- Left: Timer -->
+      <section class="card timer-wrap" aria-label="Timer">
+        <div class="modes" role="tablist" aria-label="Timer modes">
+          <div
+            class="chip active"
+            role="tab"
+            data-mode="work"
+            aria-selected="true"
+          >
+            Focus
+          </div>
+          <div class="chip" role="tab" data-mode="short">Short Break</div>
+          <div class="chip" role="tab" data-mode="long">Long Break</div>
+        </div>
+
+        <div class="clock">
+          <div class="ring" id="ring" style="--prog: 0deg" aria-hidden="true">
+            <div class="clock-face" aria-live="polite">
+              <div class="time" id="time">25:00</div>
+              <div class="status" id="status">Ready &bullet; Focus</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls" role="group" aria-label="Timer controls">
+          <button class="btn primary" id="startBtn">
+            <strong>Start</strong> ⏵
+          </button>
+          <button class="btn" id="pauseBtn">Pause ⏸</button>
+          <button class="btn" id="resetBtn">Reset ⟲</button>
+          <button class="btn" id="skipBtn">Next ⏭</button>
+        </div>
+
+        <div class="grid2">
+          <div class="stat">Session: <strong id="sessionCount">0</strong></div>
+          <div class="stat">Today: <strong id="todayMins">0</strong> min</div>
+        </div>
+
+        <div class="quote" id="quote"></div>
+      </section>
+
+      <!-- Right: Tasks & Settings quick -->
+      <aside class="sidebar">
+        <section class="card" aria-label="Tasks">
+          <h3 style="margin: 6px 0 10px">Tasks</h3>
+          <div class="task-input">
+            <input
+              id="taskInput"
+              type="text"
+              placeholder="Add a task and press Enter"
+              aria-label="Task name"
+            />
+            <button class="btn" id="addTaskBtn">Add</button>
+          </div>
+          <div class="small" style="margin-top: 6px">
+            Tip: Click a task to set it as <em>current focus</em>. Use the kebab
+            to edit/delete.
+          </div>
+          <div
+            id="tasks"
+            style="display: grid; gap: 10px; margin-top: 12px"
+          ></div>
+        </section>
+
+        <section class="card" aria-label="Quick settings">
+          <h3 style="margin: 6px 0 10px">Quick Settings</h3>
+          <div class="settings-row">
+            <label
+              >Focus (min)
+              <input id="workMin" type="number" min="1" max="120" value="25" />
+            </label>
+            <label
+              >Short Break (min)
+              <input id="shortMin" type="number" min="1" max="60" value="5" />
+            </label>
+          </div>
+          <div class="settings-row">
+            <label
+              >Long Break (min)
+              <input id="longMin" type="number" min="1" max="90" value="15" />
+            </label>
+            <label
+              >Long every N sessions
+              <input id="longEvery" type="number" min="2" max="12" value="4" />
+            </label>
+          </div>
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-top: 12px;
+            "
+          >
+            <label
+              class="toggle"
+              title="Play a gentle chime when a session ends"
+            >
+              <input id="soundToggle" type="checkbox" checked />
+              <span>Sound</span>
+            </label>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div>
+        <strong>Shortcuts:</strong>
+        <span class="kbd">Space</span> start/pause
+        <span class="kbd">R</span> reset <span class="kbd">N</span> next
+        <span class="kbd">1/2/3</span> mode
+      </div>
+      <div>
+        Made with <span style="color: #e25555">&#9829;</span> by Team Echo
+        Bridge &bullet;
+        <a class="link" href="#" id="exportData">Export stats</a>
+      </div>
+    </footer>
+
+    <!-- Settings Dialog -->
+    <dialog id="settingsDialog" aria-label="Settings">
+      <form method="dialog">
+        <div class="dialog-head">
+          <strong>Settings</strong>
+          <button class="btn" value="close">Close ✕</button>
+        </div>
+        <div class="dialog-body">
+          <p class="small">
+            All settings auto‑save in your browser. Reset in the footer if
+            needed.
+          </p>
+          <div
+            style="margin-top: 12px; display: flex; gap: 12px; flex-wrap: wrap"
+          >
+            <button class="btn danger" id="clearData" type="button">
+              Reset All Data
+            </button>
+            <button class="btn" id="importData" type="button">
+              Import stats
+            </button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
